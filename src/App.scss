@@ -1,83 +1,507 @@
-// Dark grey palette, sampled from the Claude web app.
-// There is no light theme and no toggle: index.html pins data-bs-theme="dark",
-// and the :root block below repeats the same values so the page stays dark even
-// if that attribute is ever dropped or the OS asks for a light colour scheme.
-$ac-bg: #151515;
-$ac-surface: #20201f;
-$ac-raised: #2d2d2d;
-$ac-border: #343434;
-$ac-border-strong: #454545;
-$ac-text: #f0efec;
-$ac-muted: #8f8e87;
-$ac-accent: #d9a04a;
+// Layout and palette replicating the Minecraft ID List
+// (minecraft-ids.grahamedgecombe.com), taken from that site's own stylesheets:
+// a 760px centred column on a tiled dark stone background, a light gradient
+// header of bordered nav cells, Verdana body copy at 80% and serif headings
+// with a hairline rule under them.
+//
+// There is no light theme and no toggle. index.html pins data-bs-theme="dark"
+// and the :root block below repeats the values, so the page stays dark even
+// without that attribute or under a light OS colour scheme.
 
-// Fed to Bootstrap before the import so the compiled-in colours (button
-// variants especially, which bake hex values rather than reading a variable)
-// come out dark too
-$primary: $ac-accent;
-$body-bg-dark: $ac-bg;
-$body-color-dark: $ac-text;
-$body-secondary-bg-dark: $ac-surface;
-$body-tertiary-bg-dark: $ac-raised;
-$body-emphasis-color-dark: #ffffff;
-$border-color-dark: $ac-border;
-$link-color-dark: $ac-accent;
-$link-hover-color-dark: lighten($ac-accent, 12%);
+// From the site's dark stylesheet
+$ids-bg: #1d1d1d; // body background behind the stone tile
+$ids-text: #bbbbbb; // #container
+$ids-link: #cccccc; // #container a
+$ids-heading: #dddddd; // #container h1..h4
+$ids-highlight: #595959; // .highlight
 
-@import '~bootstrap/scss/bootstrap.scss';
+// From the base stylesheet
+$ids-header-top: #ffffff; // #header gradient start
+$ids-header-bottom: #eeeeee; // #header gradient end
+$ids-header-hover: #eeeeee; // #header li:hover
+$ids-rule: #dddddd; // the 1px borders on the header cells and under h2
+$ids-header-link: #444444; // #header li a
+$ids-footer: #555555; // #footer
+$ids-muted: #666666; // .text-id
+
+// Panels and inputs. The reference leaves form controls at the browser default
+// (a white search box); on a page this full of inputs that undoes the dark
+// theme, so they stay dark here and keep the reference's text colours.
+$ids-panel: #242424;
+$ids-input: #2b2b2b;
+$ids-border: #3a3a3a;
+$ids-accent: #ffb400;
+
+$ids-width: 760px;
+
+// Fed to Bootstrap before the import so compiled-in colours (button variants
+// bake hex values rather than reading a variable) come out right too
+$primary: $ids-accent;
+$body-bg-dark: $ids-bg;
+$body-color-dark: $ids-text;
+$body-secondary-bg-dark: $ids-panel;
+$body-tertiary-bg-dark: $ids-input;
+$body-emphasis-color-dark: $ids-heading;
+$border-color-dark: $ids-border;
+$link-color-dark: $ids-link;
+$link-hover-color-dark: #ffffff;
+$font-family-sans-serif: Verdana, Arial, sans-serif;
+
+@import "~bootstrap/scss/bootstrap.scss";
 
 :root,
 [data-bs-theme="dark"] {
   color-scheme: dark;
-  --bs-body-bg: #{$ac-bg};
-  --bs-body-bg-rgb: #{red($ac-bg)}, #{green($ac-bg)}, #{blue($ac-bg)};
-  --bs-body-color: #{$ac-text};
-  --bs-body-color-rgb: #{red($ac-text)}, #{green($ac-text)}, #{blue($ac-text)};
-  --bs-emphasis-color: #ffffff;
-  --bs-secondary-color: #{$ac-muted};
-  --bs-secondary-bg: #{$ac-surface};
-  --bs-tertiary-bg: #{$ac-raised};
-  --bs-border-color: #{$ac-border};
-  --bs-border-color-translucent: rgba(255, 255, 255, 0.1);
-  --bs-heading-color: #{$ac-text};
-  --bs-link-color: #{$ac-accent};
-  --bs-link-hover-color: #{lighten($ac-accent, 12%)};
+  --bs-body-bg: #{$ids-bg};
+  --bs-body-bg-rgb: #{red($ids-bg)}, #{green($ids-bg)}, #{blue($ids-bg)};
+  --bs-body-color: #{$ids-text};
+  --bs-body-color-rgb: #{red($ids-text)}, #{green($ids-text)}, #{blue($ids-text)};
+  --bs-emphasis-color: #{$ids-heading};
+  --bs-secondary-color: #{$ids-muted};
+  --bs-secondary-bg: #{$ids-panel};
+  --bs-tertiary-bg: #{$ids-input};
+  --bs-border-color: #{$ids-border};
+  --bs-border-color-translucent: rgba(255, 255, 255, 0.08);
+  --bs-heading-color: #{$ids-heading};
+  --bs-link-color: #{$ids-link};
+  --bs-link-hover-color: #ffffff;
+}
+
+html {
+  overflow-y: scroll;
+  height: 100%;
 }
 
 body {
-  background-color: var(--bs-body-bg);
-  color: var(--bs-body-color);
+  padding: 0 0 0.2em;
+  margin: 0;
+  font-family: Verdana, Arial, sans-serif;
+  background-color: $ids-bg;
+  background-image: url("./assets/bg.png");
+  image-rendering: pixelated;
+  color: $ids-text;
 }
 
-.github {
-  font-size: 75%;
-  margin-left: 0.5em;
+// The 48px tile is pixel art; nothing inside the page should inherit that
+#container,
+.site-header,
+#footer {
+  image-rendering: auto;
 }
 
-// The enchantment level box is a bare <input>, so it gets no Bootstrap styling
-input[type="number"]:not(.form-control) {
-  width: 4.5rem;
-  padding: 0.1rem 0.35rem;
-  color: var(--bs-body-color);
-  background-color: $ac-surface;
-  border: 1px solid $ac-border;
-  border-radius: 0.25rem;
+img {
+  border: none;
+}
 
-  &:focus {
-    border-color: $ac-border-strong;
-    outline: none;
-    box-shadow: 0 0 0 0.2rem rgba($ac-accent, 0.25);
+/* Header: a light gradient strip of bordered cells */
+.site-header {
+  font-size: 80%;
+  background-image: linear-gradient(to bottom, $ids-header-top 0%, $ids-header-bottom 100%);
+  border: 0 solid $ids-rule;
+  border-bottom-width: 1px;
+}
+
+.site-header__inner {
+  width: $ids-width;
+  margin: 0 auto;
+}
+
+.site-header__title,
+.site-header__menu li {
+  display: block;
+  float: left;
+  border: 0 solid $ids-rule;
+  border-right-width: 1px;
+}
+
+.site-header__title {
+  border-left-width: 1px;
+  font-size: 100%;
+  font-weight: 700;
+  padding: 0;
+  margin: 0;
+  color: $ids-header-link;
+
+  &:hover {
+    background-color: $ids-header-hover;
   }
 }
 
-// Bootstrap's saturated badges are hard to read on a dark grey background, so
-// the enchantment, penalty and curse pills become muted chips instead
+.site-header__menu {
+  display: block;
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+
+  li:hover,
+  li.is-selected {
+    background-color: $ids-header-hover;
+  }
+}
+
+.site-header__title > span,
+.site-header__menu a {
+  display: block;
+  padding: 0.5em;
+  text-decoration: none;
+  color: $ids-header-link;
+}
+
+.site-header__menu a:hover {
+  color: #000000;
+}
+
+/* The nav collapses behind a toggle on narrow screens, as the reference does */
+.nav-toggle {
+  display: none;
+  float: right;
+  border: 0 solid $ids-rule;
+  border-left-width: 1px;
+
+  button {
+    display: block;
+    border: 0;
+    background: none;
+    padding: 0.5em;
+    color: $ids-header-link;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  &:hover {
+    background-color: $ids-header-hover;
+  }
+}
+
+.clear {
+  display: block;
+  width: 0;
+  height: 0;
+  clear: both;
+}
+
+.nav-toggle-clear {
+  display: none;
+}
+
+/* Container */
+#container {
+  width: $ids-width;
+  margin: 0 auto;
+  font-size: 80%;
+  color: $ids-text;
+
+  a {
+    color: $ids-link;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: $ids-heading;
+  }
+}
+
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: Georgia, "Times New Roman", Times, serif;
+}
+
+h2 {
+  border: 0 solid $ids-rule;
+  border-bottom-width: 1px;
+  font-size: 180%;
+  font-weight: normal;
+  margin: 1.5em 0 0;
+  padding-bottom: 0.1em;
+}
+
+h3 {
+  font-size: 160%;
+  font-weight: normal;
+  margin: 0 0 0.4em;
+}
+
+/* The reference puts a small right-aligned chip up beside the first heading */
+.version-chip {
+  text-align: right;
+  margin-top: -2.6em;
+  margin-bottom: 2em;
+  font-size: 90%;
+  color: $ids-muted;
+}
+
+#footer {
+  width: $ids-width;
+  margin: 2em auto 0;
+  font-size: 70%;
+  text-align: center;
+
+  &,
+  a {
+    color: $ids-footer;
+  }
+}
+
+.text-id {
+  color: $ids-muted;
+}
+
+.highlight {
+  background-color: $ids-highlight;
+}
+
+/* Controls */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  column-gap: 10px;
+  row-gap: 10px;
+  margin: 0.75em 0 0.25em;
+}
+
+.controls__field {
+  width: 170px;
+}
+
+.controls__checks {
+  display: flex;
+  column-gap: 1.5em;
+  row-gap: 2px;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+}
+
+.label-caps {
+  display: block;
+  text-transform: uppercase;
+  font-size: 85%;
+  color: $ids-muted;
+  margin-bottom: 2px;
+}
+
+/* Results summary, as a row of figures under the heading */
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 2.5em;
+  row-gap: 0.75em;
+  margin: 0.75em 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summary__value {
+  display: block;
+  font-size: 180%;
+  font-weight: 700;
+  color: $ids-heading;
+  font-family: Georgia, "Times New Roman", Times, serif;
+}
+
+.summary__status {
+  color: $ids-muted;
+}
+
+/* Item cards */
+.item-card {
+  background-color: $ids-panel;
+  border: 1px solid $ids-border;
+  padding: 10px 12px;
+  margin-top: 1em;
+}
+
+.item-card__head {
+  display: flex;
+  align-items: center;
+  column-gap: 10px;
+  margin-bottom: 8px;
+}
+
+.item-card__name {
+  flex: 1;
+  margin: 0;
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: 140%;
+  color: $ids-heading;
+  border: 0;
+}
+
+.item-card__controls {
+  display: flex;
+  column-gap: 10px;
+  margin-bottom: 4px;
+}
+
+.item-card__penalty {
+  width: 140px;
+}
+
+.item-card__add {
+  flex: 1;
+}
+
+.item-card__empty {
+  margin: 6px 0 0;
+  color: $ids-muted;
+}
+
+.item-card .table {
+  table-layout: fixed;
+  width: 100%;
+
+  th:nth-child(1),
+  td:nth-child(1) {
+    width: 34%;
+  }
+  th:nth-child(2),
+  td:nth-child(2) {
+    width: 16%;
+  }
+  th:nth-child(3),
+  td:nth-child(3),
+  th:nth-child(4),
+  td:nth-child(4) {
+    width: 12%;
+  }
+  th:nth-child(5),
+  td:nth-child(5) {
+    width: 18%;
+  }
+  th:nth-child(6),
+  td:nth-child(6) {
+    width: 8%;
+  }
+
+  input[type="number"]:not(.form-control) {
+    width: 100%;
+  }
+}
+
+/* Step table cells */
+.step-item {
+  display: flex;
+  align-items: center;
+  column-gap: 6px;
+}
+
+.step-item__name {
+  font-weight: 700;
+  color: $ids-heading;
+}
+
+.step-item__enchantments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 3px;
+}
+
+.steps__scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.steps__scroll .table {
+  min-width: 700px;
+
+  th:nth-child(4),
+  td:nth-child(4),
+  th:nth-child(5),
+  td:nth-child(5) {
+    white-space: nowrap;
+    width: 1%;
+    padding-left: 16px;
+    text-align: right;
+  }
+}
+
+/* Bootstrap components in the reference's palette */
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: #{$ids-text};
+  --bs-table-border-color: #{$ids-border};
+  margin-bottom: 0;
+
+  th {
+    color: $ids-muted;
+    font-weight: 700;
+    border-bottom-color: $ids-border;
+  }
+
+  td {
+    vertical-align: top;
+    padding: 0.5em;
+  }
+}
+
+.btn {
+  border-radius: 3px;
+  font-weight: 700;
+  font-size: inherit;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: #{$ids-accent};
+  --bs-btn-border-color: #{$ids-accent};
+  --bs-btn-hover-color: #{$ids-bg};
+  --bs-btn-hover-bg: #{$ids-accent};
+  --bs-btn-hover-border-color: #{$ids-accent};
+  --bs-btn-active-color: #{$ids-bg};
+  --bs-btn-active-bg: #{$ids-accent};
+  --bs-btn-active-border-color: #{$ids-accent};
+}
+
+.form-control,
+.form-select,
+.form-check-input,
+input[type="number"]:not(.form-control) {
+  background-color: $ids-input;
+  border: 1px solid $ids-border;
+  border-radius: 3px;
+  color: $ids-text;
+
+  &:focus {
+    background-color: $ids-input;
+    border-color: $ids-accent;
+    outline: none;
+    box-shadow: 0 0 0 0.15rem rgba($ids-accent, 0.25);
+  }
+}
+
+input[type="number"]:not(.form-control) {
+  width: 4.5rem;
+  padding: 0.1rem 0.35rem;
+}
+
+.form-check-input:checked {
+  background-color: $ids-accent;
+  border-color: $ids-accent;
+}
+
+.input-group-text {
+  background-color: $ids-panel;
+  border: 1px solid $ids-border;
+  border-radius: 3px;
+  color: $ids-muted;
+  text-transform: uppercase;
+  font-size: 85%;
+}
+
+// Bootstrap's saturated pills are wrong against the stone; these are flat chips
 .badge {
-  font-weight: 500;
+  font-weight: 700;
+  font-size: 85%;
+  border-radius: 3px;
 
   &.bg-primary {
-    background-color: #253242 !important;
-    color: #a9c7ea;
+    background-color: #2a3340 !important;
+    color: #b9cfe8;
   }
 
   &.bg-warning {
@@ -86,34 +510,82 @@ input[type="number"]:not(.form-control) {
   }
 
   &.bg-danger {
-    background-color: #3d2323 !important;
+    background-color: #3d2525 !important;
     color: #ef9a9a;
   }
 }
 
-// Table rules at full --bs-border-color strength are heavy over this many rows
-.table {
-  --bs-table-border-color: rgba(255, 255, 255, 0.08);
-
-  th {
-    color: $ac-muted;
-    font-weight: 500;
-  }
+.alert-danger {
+  --bs-alert-color: #ef9a9a;
+  --bs-alert-bg: #2a1818;
+  --bs-alert-border-color: #4a2626;
+  border-radius: 3px;
+  margin-top: 1em;
 }
 
-// Inputs read better as a raised surface than as a hole the colour of the page
-.form-control,
-.form-select,
-.form-check-input {
-  background-color: $ac-surface;
-
-  &:focus {
-    background-color: $ac-surface;
-    border-color: $ac-border-strong;
-  }
+.github {
+  font-size: 75%;
+  margin-left: 0.5em;
 }
 
-.form-check-input:checked {
-  background-color: $ac-accent;
-  border-color: $ac-accent;
+/* The reference drops to a full-width column with a nav toggle */
+@media (max-width: 800px) {
+  body {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .site-header {
+    margin-left: -10px;
+    margin-right: -10px;
+  }
+
+  .site-header__inner,
+  #container,
+  #footer {
+    width: 100%;
+  }
+
+  .site-header__menu {
+    display: none;
+    border: 0 solid $ids-rule;
+    border-top-width: 1px;
+
+    &.is-open {
+      display: block;
+    }
+
+    li {
+      float: none;
+      display: block;
+      border-right-width: 0;
+    }
+  }
+
+  .nav-toggle {
+    display: block;
+  }
+
+  .nav-toggle-clear {
+    display: block;
+    width: 0;
+    height: 0;
+    clear: both;
+  }
+
+  .version-chip {
+    margin-top: 0.5em;
+  }
+
+  .item-card__controls {
+    flex-wrap: wrap;
+  }
+
+  .item-card__penalty {
+    width: 130px;
+  }
+
+  .item-card__add {
+    min-width: 170px;
+  }
 }

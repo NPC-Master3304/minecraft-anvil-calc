@@ -1,5 +1,5 @@
 import React from "react";
-import { Container, Row, Badge, Col } from "react-bootstrap";
+import { Badge } from "react-bootstrap";
 import { StepData } from "../models";
 import {
   numToNumeral,
@@ -19,91 +19,79 @@ class Step extends React.PureComponent<StepProps> {
     return (
       <tr>
         <td>
-          <Container>
-            <Row>
-              <Col>
-                <Icon name={step.targetItem.name} size={16} />
-                {getDisplayName(step.targetItem.name)}
-                <Badge pill bg="warning">
-                  {step.targetItem.penalty}
+          <div className="step-item">
+            <Icon name={step.targetItem.name} size={16} />
+            <span className="step-item__name">
+              {getDisplayName(step.targetItem.name)}
+            </span>
+            <Badge pill bg="warning">
+              {step.targetItem.penalty}
+            </Badge>
+          </div>
+          <div className="step-item__enchantments">
+            {step.targetItem.enchantments.map((enchantment, index) => {
+              return (
+                <Badge
+                  key={index}
+                  pill
+                  bg={enchantment.is_curse ? "danger" : "primary"}
+                >
+                  {getEnchantmentDisplayName(enchantment.name)}{" "}
+                  {numToNumeral(enchantment.level)}
                 </Badge>
-              </Col>
-            </Row>
-            <Row>
-              <Col>
-                {step.targetItem.enchantments.map((enchantment, index) => {
-                  return (
-                    <Badge
-                      key={index}
-                      pill
-                      bg={enchantment.is_curse ? "danger" : "primary"}
-                    >
-                      {getEnchantmentDisplayName(enchantment.name)}{" "}
-                      {numToNumeral(enchantment.level)}
-                    </Badge>
-                  );
-                })}
-              </Col>
-            </Row>
-          </Container>
+              );
+            })}
+          </div>
         </td>
         <td>
-          <Container>
-            <Row>
-              <Col>
-                <Icon name={step.sacrificeItem.name} size={16} />
-                {getDisplayName(step.sacrificeItem.name)}
-                <Badge pill bg="warning">
-                  {step.sacrificeItem.penalty}
+          <div className="step-item">
+            <Icon name={step.sacrificeItem.name} size={16} />
+            <span className="step-item__name">
+              {getDisplayName(step.sacrificeItem.name)}
+            </span>
+            <Badge pill bg="warning">
+              {step.sacrificeItem.penalty}
+            </Badge>
+          </div>
+          <div className="step-item__enchantments">
+            {step.sacrificeItem.enchantments.map((enchantment, index) => {
+              return (
+                <Badge
+                  key={index}
+                  pill
+                  bg={enchantment.is_curse ? "danger" : "primary"}
+                >
+                  {getEnchantmentDisplayName(enchantment.name)}{" "}
+                  {numToNumeral(enchantment.level)}
                 </Badge>
-              </Col>
-            </Row>
-            <Row>
-              <Col>
-                {step.sacrificeItem.enchantments.map((enchantment, index) => {
-                  return (
-                    <Badge
-                      key={index}
-                      pill
-                      bg={enchantment.is_curse ? "danger" : "primary"}
-                    >
-                      {getEnchantmentDisplayName(enchantment.name)}{" "}
-                      {numToNumeral(enchantment.level)}
-                    </Badge>
-                  );
-                })}
-              </Col>
-            </Row>
-          </Container>
+              );
+            })}
+          </div>
         </td>
         <td>
-          <Container>
-            <Row>
-              <Col>
-                <Icon name={step.resultingItem.name} size={16} />
-                {getDisplayName(step.resultingItem.name)}
-                <Badge pill bg="warning">
-                  {step.resultingItem.penalty}
+          <div className="step-item">
+            <Icon name={step.resultingItem.name} size={16} />
+            <span className="step-item__name">
+              {getDisplayName(step.resultingItem.name)}
+            </span>
+            <Badge pill bg="warning">
+              {step.resultingItem.penalty}
+            </Badge>
+          </div>
+          <div className="step-item__enchantments">
+            {step.resultingItem.enchantments.map((enchantment, index) => {
+              return (
+                <Badge
+                  key={index}
+                  pill
+                  bg={enchantment.is_curse ? "danger" : "primary"}
+                >
+                  {getEnchantmentDisplayName(enchantment.name)}{" "}
+                  {numToNumeral(enchantment.level)}
                 </Badge>
-              </Col>
-            </Row>
-            <Row>
-              <Col>
-                {step.resultingItem.enchantments.map((enchantment, index) => {
-                  return (
-                    <Badge
-                      key={index}
-                      pill
-                      bg={enchantment.is_curse ? "danger" : "primary"}
-                    >
-                      {getEnchantmentDisplayName(enchantment.name)}{" "}
-                      {numToNumeral(enchantment.level)}
-                    </Badge>
-                  );
-                })}
-              </Col>
-            </Row>
-          </Container>
+              );
+            })}
+          </div>
         </td>
         <td>
           {step.stepCost}{" "}

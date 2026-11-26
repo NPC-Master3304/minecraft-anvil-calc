@@ -1,14 +1,13 @@
 import React from "react";
 import "./App.scss";
 
-import Icon from "./components/icon";
 import Item from "./components/item";
 import Step from "./components/step";
 import enchantments from "./data/enchantments.json";
 import items from "./data/items.json";
 import { AnvilResults, CombineItemsError, filterItemsForEdition, getDisplayName, getItemData, instanceOfCombineItemsError, loadPresetForEdition, MAX_ANVIL_COST } from "./utils/item";
 // import { combineItems } from "./utils/item"; //for debugging
-import { Alert, Button, Col, Container, Form, Row, Table } from "react-bootstrap";
+import { Alert, Button, Form, Table } from "react-bootstrap";
 import Select, { SingleValue } from "react-select";
 import Worker from 'worker-loader!./utils/worker';
 import { levelToExperience } from "./utils/helpers";
@@ -149,6 +148,7 @@ interface AppState {
   results: Results,
   nextIndex: number,
   settings: Settings,
+  navOpen: boolean,
   itemToAdd?: string,
   preset?: string
 }
@@ -168,6 +168,7 @@ class App extends React.Component<Record<string, never>, AppState> {
         status: "No items or items cannot be combined.",
       },
       nextIndex: 0,
+      navOpen: false,
       settings: { 
         java_edition: JSON.parse(params.get("settings_java_edition") ?? "null") ?? false,
         allow_multiple_armor_enhancements: JSON.parse(params.get("settings_allow_multiple_armor_enhancements") ?? "null") ?? false
@@ -462,29 +463,51 @@ class App extends React.Component<Record<string, never>, AppState> {
   }
 
   render() {
-    const { results, items_to_combine } = this.state;
+    const { results, items_to_combine, navOpen } = this.state;
+    const totalExperience = results.steps.reduce(
+      (total, step) => total + levelToExperience(step.stepCost),
+      0
+    );
     return (
       <div className="App">
-        <Container fluid>
-          <Row className="justify-content-start">
-            <Col xs="auto">
-              <Icon name="anvil" size={64} />
-            </Col>
-            <Col>
-              <h1>Minecraft Anvil Calculator</h1>
-              <p>
-                Add an item or select a preset to begin.
-                <a
-                  href="https://github.com/aviettran/minecraft-anvil-calc"
-                  className="github"
-                >
-                  [github]
+        <header className="site-header">
+          <div className="site-header__inner">
+            <h1 className="site-header__title">
+              <span>Minecraft Anvil Calculator</span>
+            </h1>
+            <div className="nav-toggle">
+              <button
+                type="button"
+                aria-expanded={navOpen}
+                onClick={() => this.setState({ navOpen: !navOpen })}
+              >
+                Menu
+              </button>
+            </div>
+            <span className="nav-toggle-clear"></span>
+            <ul className={`site-header__menu${navOpen ? " is-open" : ""}`}>
+              <li>
+                <a href="https://github.com/aviettran/minecraft-anvil-calc">
+                  Github
                 </a>
-              </p>
-            </Col>
-          </Row>
-          <Row xl="auto" className="justify-content-start">
-            <Col xs="6" xl="2">
+              </li>
+              <li>
+                <a href="https://aviettran.github.io/minecraft-anvil-calc/">
+                  Original
+                </a>
+              </li>
+            </ul>
+            <span className="clear"></span>
+          </div>
+        </header>
+
+        <div id="container">
+          <h2>Items</h2>
+          <div className="version-chip">Minecraft 26.3 data</div>
+
+          <div className="controls">
+            <div className="controls__field">
+              <span className="label-caps">Item</span>
               <Select
                 options={this.getAddOptions()}
                 onChange={(e) => this.changeItemToAdd(e)}
@@ -492,13 +515,12 @@ class App extends React.Component<Record<string, never>, AppState> {
                 theme={darkSelectTheme}
                 styles={darkSelectStyles}
               />
-            </Col>
-            <Col xl="1">
-              <Button variant="outline-primary" onClick={() => this.addItem()}>
-                Add
-              </Button>
-            </Col>
-            <Col xs="6" xl="2">
+            </div>
+            <Button variant="outline-primary" onClick={() => this.addItem()}>
+              Add
+            </Button>
+            <div className="controls__field">
+              <span className="label-caps">Preset</span>
               <Select
                 options={this.getPresetOptions()}
                 onChange={(e) => this.changePreset(e)}
@@ -506,97 +528,110 @@ class App extends React.Component<Record<string, never>, AppState> {
                 theme={darkSelectTheme}
                 styles={darkSelectStyles}
               />
-            </Col>
-            <Col xl="1">
-              <Button
-                variant="outline-primary"
-                onClick={() => this.setPreset()}
-              >
-                Select Preset
-              </Button>
-            </Col>
-            <Col xl="2">
+            </div>
+            <Button variant="outline-primary" onClick={() => this.setPreset()}>
+              Select Preset
+            </Button>
+            <div className="controls__checks">
               <Form.Check
                 type="checkbox"
+                id="setting-java-edition"
                 label="Java Edition"
                 onChange={(e) => this.checkJavaEdition(e)}
                 defaultChecked={this.state.settings?.java_edition ?? false}
               />
-            </Col>
-            <Col xl="2">
               <Form.Check
                 type="checkbox"
+                id="setting-multiple-armor"
                 label="Allow Multiple Armor Enhancements"
                 onChange={(e) => this.checkAllowMultipleArmorEnhancements(e)}
                 defaultChecked={this.state.settings?.allow_multiple_armor_enhancements ?? false}
               />
-            </Col>
-          </Row>
-          <Row>
-            <Col xs="auto">
-              {items_to_combine.map((item) => {
-                return (
-                  <Item
-                    item={getItemData(item)}
-                    settings={this.state.settings}
-                    key={item.index}
-                    onDelete={() => this.deleteItem(item.index)}
-                    onAddEnchantment={(e) => this.addEnchantment(e, item.index)}
-                    onDeleteEnchantment={(enchantment) =>
-                      this.deleteEnchantment(item.index, enchantment)
-                    }
-                    onChangeLevel={(e, enchantment) =>
-                      this.changeEnchantmentLevel(e, item.index, enchantment)
-                    }
-                    onChangePenalty={(e) =>
-                      this.changeItemPenalty(e, item.index)
-                    }
-                    onCheckPreserve={(e, enchantment) =>
-                      this.checkPreserve(e, item.index, enchantment)
-                    }
-                  ></Item>
-                );
-              })}
-            </Col>
-            <Col xs="6">
-              <h3>Results</h3>
-              <p>{results.status}</p>
-              {results.steps.some((step) => step.tooExpensive) && (
-                <Alert variant="danger">
-                  At least one step costs {MAX_ANVIL_COST} levels or more, so the
-                  anvil will show &quot;Too Expensive!&quot; in survival. Reduce the prior
-                  work penalties or split the combination.
-                </Alert>
-              )}
-              <p>Total Levels: {results.cost ?? 0}</p>
-              <p>
-                Total Experience:{" "}
-                {results.steps.reduce(
-                  (total, step) => total + levelToExperience(step.stepCost),
-                  0
-                )}
-              </p>
-              <Table>
-                <thead>
-                  <tr>
-                    <th>Target</th>
-                    <th>Sacrifice</th>
-                    <th>Result</th>
-                    <th>Step Cost</th>
-                    <th>Step Experience</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {results.steps.map((step, index) => {
-                    return <Step step={step} key={index} />;
-                  })}
-                </tbody>
-              </Table>
-              {/* <p>{`Result JSON: ${JSON.stringify(results)}`}</p> */}
-            </Col>
-          </Row>
-        </Container>
-      </div >
+            </div>
+          </div>
+
+          {items_to_combine.length === 0 && (
+            <p className="item-card__empty">
+              No items yet. Add one above, or pick a preset.
+            </p>
+          )}
+          {items_to_combine.map((item) => {
+            return (
+              <Item
+                item={getItemData(item)}
+                settings={this.state.settings}
+                key={item.index}
+                onDelete={() => this.deleteItem(item.index)}
+                onAddEnchantment={(e) => this.addEnchantment(e, item.index)}
+                onDeleteEnchantment={(enchantment) =>
+                  this.deleteEnchantment(item.index, enchantment)
+                }
+                onChangeLevel={(e, enchantment) =>
+                  this.changeEnchantmentLevel(e, item.index, enchantment)
+                }
+                onChangePenalty={(e) =>
+                  this.changeItemPenalty(e, item.index)
+                }
+                onCheckPreserve={(e, enchantment) =>
+                  this.checkPreserve(e, item.index, enchantment)
+                }
+              ></Item>
+            );
+          })}
+
+          <h2>Results</h2>
+          <ul className="summary">
+            <li>
+              <span className="label-caps">Total Levels</span>
+              <span className="summary__value">{results.cost ?? 0}</span>
+            </li>
+            <li>
+              <span className="label-caps">Total Experience</span>
+              <span className="summary__value">{totalExperience}</span>
+            </li>
+            <li>
+              <span className="label-caps">Steps</span>
+              <span className="summary__value">{results.steps.length}</span>
+            </li>
+          </ul>
+          {results.status && (
+            <p className="summary__status">{results.status}</p>
+          )}
+          {results.steps.some((step) => step.tooExpensive) && (
+            <Alert variant="danger">
+              At least one step costs {MAX_ANVIL_COST} levels or more, so the
+              anvil will show &quot;Too Expensive!&quot; in survival. Reduce the prior
+              work penalties or split the combination.
+            </Alert>
+          )}
+
+          <div className="steps__scroll">
+            <Table>
+              <thead>
+                <tr>
+                  <th>Target</th>
+                  <th>Sacrifice</th>
+                  <th>Result</th>
+                  <th>Step Cost</th>
+                  <th>Step Experience</th>
+                </tr>
+              </thead>
+              <tbody>
+                {results.steps.map((step, index) => {
+                  return <Step step={step} key={index} />;
+                })}
+              </tbody>
+            </Table>
+          </div>
+        </div>
+
+        <div id="footer">
+          <a href="https://github.com/aviettran/minecraft-anvil-calc">
+            Anvil Calculator
+          </a>{" "}
+          is not affiliated with Mojang or Microsoft.
+        </div>
+      </div>
     );
   }
 }

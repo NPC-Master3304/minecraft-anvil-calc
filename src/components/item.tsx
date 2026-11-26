@@ -1,13 +1,10 @@
 import React from "react";
 import {
   Badge,
-  Col,
-  Container,
   Form,
   FormControl,
   InputGroup,
   OverlayTrigger,
-  Row,
   Table,
   Tooltip
 } from "react-bootstrap";
@@ -109,51 +106,40 @@ class Item extends React.PureComponent<ItemProps> {
     } = this.props;
 
     return (
-      <Container>
-        <Row>
-          <Col sm="auto">
-            <Container fluid>
-              <Row className="justify-content-between">
-                <Col xs="1">
-                  <Icon name={item.name} size={32} />
-                </Col>
-                <Col xs="5">
-                  <h2>{getDisplayName(item.name)}</h2>
-                </Col>
-                <Col xs="auto">
-                  <button onClick={onDelete} className="btn-close">
-                  </button>
-                </Col>
-              </Row>
-              <Row>
-                <Col>
-                  <InputGroup size="sm">
-                    <InputGroup.Text>Penalty</InputGroup.Text>
-                    <FormControl
-                      type="number"
-                      value={item.penalty || 0}
-                      min="0"
-                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChangePenalty(e, item.index)}
-                    />
-                  </InputGroup>
-                </Col>
-              </Row>
-              <Row>
-                <Col>
-                  <Select
-                    options={this.getPossibleEnchantmentOptions(item, settings)}
-                    onChange={(e, actionMeta) => onAddEnchantment(e, actionMeta)}
-                    placeholder="Add enchantments..."
-                    value={null} //Enchantments added immediately; this should always be null
-                    theme={darkSelectTheme}
-                    styles={smallerSelect}
-                  />
-                </Col>
-              </Row>
-            </Container>
-          </Col>
-          <Col>
-            <Table>
+      <div className="panel item-card">
+        <div className="item-card__head">
+          <Icon name={item.name} size={32} />
+          <h3 className="item-card__name">{getDisplayName(item.name)}</h3>
+          <button onClick={onDelete} className="btn-close" aria-label="Remove item">
+          </button>
+        </div>
+        <div className="item-card__controls">
+          <div className="item-card__penalty">
+            <InputGroup size="sm">
+              <InputGroup.Text>Penalty</InputGroup.Text>
+              <FormControl
+                type="number"
+                value={item.penalty || 0}
+                min="0"
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChangePenalty(e, item.index)}
+              />
+            </InputGroup>
+          </div>
+          <div className="item-card__add">
+            <Select
+              options={this.getPossibleEnchantmentOptions(item, settings)}
+              onChange={(e, actionMeta) => onAddEnchantment(e, actionMeta)}
+              placeholder="Add enchantments..."
+              value={null} //Enchantments added immediately; this should always be null
+              theme={darkSelectTheme}
+              styles={smallerSelect}
+            />
+          </div>
+        </div>
+        {item.enchantments.length === 0 ? (
+          <p className="item-card__empty">No enchantments on this item yet.</p>
+        ) : (
+        <Table>
               <thead>
                 <tr>
                   <th>Enchantment</th>
@@ -202,6 +188,8 @@ class Item extends React.PureComponent<ItemProps> {
                     <td>
                       <Form.Check
                         type="checkbox"
+                        id={`preserve-${item.index}-${enchantment.name}`}
+                        aria-label={`Preserve ${enchantment.name}`}
                         checked={enchantment.preserve}
                         onChange={(e) => onCheckPreserve(e, enchantment)}
                       />
@@ -216,10 +204,9 @@ class Item extends React.PureComponent<ItemProps> {
                   </tr>
                 ))}
               </tbody>
-            </Table>
-          </Col>
-        </Row>
-      </Container>
+        </Table>
+        )}
+      </div>
     );
   }
 }
